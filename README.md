@@ -21,9 +21,11 @@ Built with Go, [Gin](https://github.com/gin-gonic/gin) and PostgreSQL. The platf
 | `GET /search/courses` | Search courses |
 | `DELETE /search/index/:courseId` | Remove a course from the index |
 
+Every request needs the header `Authorization: Bearer <SERVICE_TOKEN>`. Only the learning platform should know that token.
+
 ## Run it
 
-You need Go and PostgreSQL. Set `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` in the environment or in a `.env` file, then:
+You need Go and PostgreSQL. Copy `.env.example` to `.env`, fill in the values, then:
 
 ```bash
 go run .

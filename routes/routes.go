@@ -2,11 +2,14 @@ package routes
 
 import (
 	"notification-service/handlers"
+	"notification-service/middleware"
 
 	"github.com/gin-gonic/gin"
 )
 
 func SetupRoutes(router *gin.Engine) {
+	router.Use(middleware.RequireServiceToken())
+
 	notifications := router.Group("/notifications")
 	{
 		notifications.POST("", handlers.CreateNotification)

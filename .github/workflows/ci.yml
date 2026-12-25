@@ -1,0 +1,29 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - run: go vet ./... && go test ./... && go build -o service .
+      - name: Refuses to start without a token, then answers only with it
+        env: { DB_HOST: localhost, DB_PORT: 5432, DB_USER: postgres, DB_PASSWORD: ci, DB_NAME: postgres }
+        run: |
+          if timeout 10 ./service; then exit 1; fi
+          export SERVICE_TOKEN=$(openssl rand -hex 32)
+          ./service & sleep 3
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(code localhost:8080/notifications/a@b.co)" = 401
+          test "$(code -H "Authorization: Bearer $SERVICE_TOKEN" localhost:8080/notifications/a@b.co)" = 200
